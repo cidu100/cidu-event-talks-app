@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            overflow: hidden;
+            padding: 20px;
+        }
+        header {
+            background: #333;
+            color: #fff;
+            padding: 1rem 0;
+            text-align: center;
+        }
+        #search {
+            width: 100%;
+            padding: 10px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .schedule-item {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .schedule-item h3 {
+            margin-top: 0;
+        }
+        .schedule-item p {
+            margin-bottom: 0;
+        }
+        .schedule-time {
+            font-weight: bold;
+            color: #555;
+        }
+        .break {
+            background: #e9ecef;
+            text-align: center;
+        }
+        .categories {
+            margin-top: 10px;
+        }
+        .category {
+            display: inline-block;
+            background: #e0e0e0;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Tech Talks Today</h1>
+    </header>
+
+    <div class="container">
+        <input type="text" id="search" placeholder="Search by category...">
+        <div id="schedule"></div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of JavaScript Frameworks",
+                speakers: ["Jane Doe"],
+                categories: ["JavaScript", "Web Development"],
+                description: "A deep dive into the latest trends in JavaScript frameworks, from React to Vue to Svelte."
+            },
+            {
+                title: "Building Scalable APIs with GraphQL",
+                speakers: ["John Smith", "Emily Jones"],
+                categories: ["API", "GraphQL", "Backend"],
+                description: "Learn how to build powerful and scalable APIs using GraphQL, with a focus on performance and security."
+            },
+            {
+                title: "AI and Machine Learning for Developers",
+                speakers: ["David Lee"],
+                categories: ["AI", "Machine Learning"],
+                description: "An introduction to AI and machine learning concepts for developers, with practical examples in Python."
+            },
+            {
+                title: "DevOps for the Modern Age",
+                speakers: ["Maria Garcia"],
+                categories: ["DevOps", "CI/CD"],
+                description: "Explore the latest tools and techniques in DevOps, including containerization with Docker and orchestration with Kubernetes."
+            },
+            {
+                title: "The Art of UI/UX Design",
+                speakers: ["Chris Williams", "Jessica Brown"],
+                categories: ["UI", "UX", "Design"],
+                description: "Discover the principles of great UI/UX design and learn how to create intuitive and user-friendly interfaces."
+            },
+            {
+                title: "Cybersecurity in a Connected World",
+                speakers: ["Michael Miller"],
+                categories: ["Cybersecurity", "Security"],
+                description: "A look at the current state of cybersecurity and the challenges of securing our increasingly connected world."
+            }
+        ];
+
+        function formatTime(date) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function renderSchedule(filter = '') {
+            const scheduleElement = document.getElementById('schedule');
+            scheduleElement.innerHTML = '';
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0);
+
+            const filteredTalks = talks.filter(talk =>
+                talk.categories.some(category => category.toLowerCase().includes(filter.toLowerCase()))
+            );
+
+            let talkIndex = 0;
+            while(talkIndex < 6) {
+
+                if(talkIndex === 3){
+                    const lunchBreak = document.createElement('div');
+                    lunchBreak.className = 'schedule-item break';
+                    const startTime = new Date(currentTime);
+                    const endTime = new Date(currentTime.getTime() + 60 * 60 * 1000);
+                    lunchBreak.innerHTML = `
+                        <p class="schedule-time">${formatTime(startTime)} - ${formatTime(endTime)}</p>
+                        <h3>Lunch Break</h3>
+                    `;
+                    scheduleElement.appendChild(lunchBreak);
+                    currentTime.setMinutes(currentTime.getMinutes() + 60);
+                }
+
+
+                const talk = talks[talkIndex];
+
+                 if (filteredTalks.includes(talk)) {
+                    const talkElement = document.createElement('div');
+                    talkElement.className = 'schedule-item';
+                    const startTime = new Date(currentTime);
+                    const endTime = new Date(currentTime.getTime() + 60 * 60 * 1000);
+                    talkElement.innerHTML = `
+                        <p class="schedule-time">${formatTime(startTime)} - ${formatTime(endTime)}</p>
+                        <h3>${talk.title}</h3>
+                        <p><strong>Speakers:</strong> ${talk.speakers.join(', ')}</p>
+                        <p>${talk.description}</p>
+                        <div class="categories">
+                            ${talk.categories.map(category => `<span class="category">${category}</span>`).join('')}
+                        </div>
+                    `;
+                    scheduleElement.appendChild(talkElement);
+                }
+
+                currentTime.setMinutes(currentTime.getMinutes() + 60);
+                talkIndex++;
+
+                if (talkIndex < 6 && talkIndex !== 3) {
+                     const transitionElement = document.createElement('div');
+                    transitionElement.className = 'schedule-item break';
+                     const startTime = new Date(currentTime);
+                    const endTime = new Date(currentTime.getTime() + 10 * 60 * 1000);
+                    transitionElement.innerHTML = `
+                        <p class="schedule-time">${formatTime(startTime)} - ${formatTime(endTime)}</p>
+                        <h3>Transition</h3>
+                    `;
+                    scheduleElement.appendChild(transitionElement);
+                    currentTime.setMinutes(currentTime.getMinutes() + 10);
+                }
+
+            }
+        }
+
+        document.getElementById('search').addEventListener('input', (event) => {
+            renderSchedule(event.target.value);
+        });
+
+        renderSchedule();
+
+    </script>
+
+</body>
+</html>
